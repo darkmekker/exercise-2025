@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useActionState } from 'react';
-import { registerAction } from '@/lib/auth/actions';
+import { useActionState } from "react";
+import { registerAction } from "@/lib/auth/actions";
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState(registerAction, null);
@@ -19,9 +19,19 @@ export function RegisterForm() {
             type="text"
             required
             disabled={isPending}
+            defaultValue={state?.values?.username ?? ""} // ← persist username input val
             className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm disabled:opacity-50"
             placeholder="Username"
           />
+          {state?.fieldErrors?.username && (
+            <div className="bg-red-50 border border-red-200 text-sm text-red-700 px-4 py-3 rounded">
+              <ul>
+                {state?.fieldErrors?.username?.map((msg, i) => (
+                  <li key={i}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <div>
           <label htmlFor="password" className="sr-only">
@@ -36,11 +46,20 @@ export function RegisterForm() {
             className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm disabled:opacity-50"
             placeholder="Password"
           />
+          {state?.fieldErrors?.password && (
+            <div className="bg-red-50 border border-red-200 text-sm text-red-700 px-4 py-3 rounded">
+              <ul>
+                {state?.fieldErrors?.password?.map((msg, i) => (
+                  <li key={i}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
 
       {state?.error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+        <div className="bg-red-50 border border-red-200 text-sm text-red-700 px-4 py-3 rounded">
           {state.error}
         </div>
       )}
