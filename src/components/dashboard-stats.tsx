@@ -1,43 +1,41 @@
-import { db } from '@/lib/db';
-import { users, posts } from '@/lib/db/schema';
-import { sum } from 'drizzle-orm';
-
-async function getTotalUsers() {
-  await new Promise(resolve => setTimeout(resolve, 800));
-  const userCount = await db.select().from(users);
-  return userCount.length;
+interface DashboardStatsProps {
+  stats: {
+    userTotalPosts: number;
+    userTotalLikes: number;
+    globalTotalPosts: number;
+    globalTotalUsers: number;
+  };
 }
 
-async function getTotalPosts() {
-  await new Promise(resolve => setTimeout(resolve, 600));
-  const postCount = await db.select().from(posts);
-  return postCount.length;
-}
-
-async function getTotalLikes() {
-  await new Promise(resolve => setTimeout(resolve, 400));
-  const [result] = await db.select({ total: sum(posts.likeCount) }).from(posts);
-  return result.total || 0;
-}
-
-export async function DashboardStats() {
-  const totalUsers = await getTotalUsers();
-  const totalPosts = await getTotalPosts();
-  const totalLikes = await getTotalLikes();
+export function DashboardStats({ stats }: DashboardStatsProps) {
+  const { userTotalPosts, userTotalLikes, globalTotalPosts, globalTotalUsers } =
+    stats;
 
   return (
-    <div className="grid grid-cols-3 gap-4 mb-6">
-      <div className="bg-blue-50 p-4 rounded-lg">
-        <h3 className="text-lg font-semibold text-blue-900">Users</h3>
-        <p className="text-2xl font-bold text-blue-700">{totalUsers}</p>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+        <h3 className="text-sm font-semibold text-blue-900">Your Posts</h3>
+        <p className="text-2xl font-bold text-blue-700">
+          {userTotalPosts.toLocaleString()}
+        </p>
       </div>
-      <div className="bg-green-50 p-4 rounded-lg">
-        <h3 className="text-lg font-semibold text-green-900">Posts</h3>
-        <p className="text-2xl font-bold text-green-700">{totalPosts}</p>
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+        <h3 className="text-sm font-semibold text-purple-900">Your Likes</h3>
+        <p className="text-2xl font-bold text-purple-700">
+          {userTotalLikes.toLocaleString()}
+        </p>
       </div>
-      <div className="bg-red-50 p-4 rounded-lg">
-        <h3 className="text-lg font-semibold text-red-900">Likes</h3>
-        <p className="text-2xl font-bold text-red-700">{totalLikes}</p>
+      <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+        <h3 className="text-sm font-semibold text-green-900">Total Posts</h3>
+        <p className="text-2xl font-bold text-green-700">
+          {globalTotalPosts.toLocaleString()}
+        </p>
+      </div>
+      <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
+        <h3 className="text-sm font-semibold text-orange-900">Total Users</h3>
+        <p className="text-2xl font-bold text-orange-700">
+          {globalTotalUsers.toLocaleString()}
+        </p>
       </div>
     </div>
   );

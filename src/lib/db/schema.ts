@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
 
 export const users = sqliteTable("users", {
@@ -10,18 +10,32 @@ export const users = sqliteTable("users", {
     .$defaultFn(() => new Date()),
 });
 
-export const posts = sqliteTable("posts", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  title: text("title").notNull(),
-  content: text("content").notNull(),
-  authorId: integer("author_id")
-    .notNull()
-    .references(() => users.id),
-  likeCount: integer("like_count").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
+export const posts = sqliteTable(
+  "posts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => users.id),
+    likeCount: integer("like_count").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => ({
+    // Critical indexes for performance
+    authorIdIdx: index("posts_author_id_idx").on(table.authorId),
+    createdAtIdx: index("posts_created_at_idx").on(table.createdAt),
+    authorCreatedIdx: index("posts_author_created_idx").on(
+      table.authorId,
+      table.createdAt
+    ),
+    // Useful for sorting by popularity
+    likeCountIdx: index("posts_like_count_idx").on(table.likeCount),
+  })
+);
 
 export const usersRelations = relations(users, ({ many }) => ({
   posts: many(posts),

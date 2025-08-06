@@ -1,31 +1,42 @@
 import { db } from "@/lib/db";
 import { users, posts } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
+// Basic user lookup (keep this for simple cases)
 export async function getUserById(userId: number) {
-  const [user] = await db
-    .select({
-      id: users.id,
-      username: users.username,
-      createdAt: users.createdAt,
-    })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
-  return user;
+  return await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      id: true,
+      username: true,
+      createdAt: true,
+      // Never select hashedPassword
+    },
+  });
 }
 
-export async function getUserWithPosts(userId: number) {
-  const user = await getUserById(userId);
-  if (!user) return null;
-
-  const userPosts = await db
-    .select()
-    .from(posts)
-    .where(eq(posts.authorId, userId));
-
-  return {
-    ...user,
-    posts: userPosts,
-  };
+// Optimized: Single query instead of N+1
+export async function getUserWithPosts(userId: number, postLimit = 10) {
+  return await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      id: true,
+      username: true,
+      createdAt: true,
+      // Security: Never include hashedPassword
+    },
+    with: {
+      posts: {
+        limit: postLimit,
+        orderBy: [desc(posts.createdAt)],
+        columns: {
+          id: true,
+          title: true,
+          content: true,
+          likeCount: true,
+          createdAt: true,
+        },
+      },
+    },
+  });
 }
