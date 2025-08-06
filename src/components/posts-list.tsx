@@ -2,11 +2,11 @@
 
 import { useState, useMemo } from "react";
 import { LikeButton } from "./like-button";
-import { Post, User } from "@/lib/db/types";
+import { Post, PublicUser } from "@/lib/db/types";
 
 interface PostsListProps {
   posts: (Post & {
-    author: User;
+    author: PublicUser;
   })[];
 }
 

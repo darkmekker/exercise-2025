@@ -14,6 +14,10 @@ export const updateUserSchema = insertUserSchema.omit({
   createdAt: true,
   hashedPassword: true,
 });
+// Public user schema without sensitive data
+export const publicUserSchema = selectUserSchema.omit({
+  hashedPassword: true,
+});
 
 // Post schemas
 export const insertPostSchema = createInsertSchema(posts, {
@@ -30,5 +34,7 @@ export const updatePostSchema = createUpdateSchema(posts, {
 // Types
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type PublicUser = z.infer<typeof publicUserSchema>;
+
 export type Post = typeof posts.$inferSelect;
 export type NewPost = typeof posts.$inferInsert;
