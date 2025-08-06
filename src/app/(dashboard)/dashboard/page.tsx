@@ -84,7 +84,9 @@ async function UserSection({ userId }: { userId: number }) {
       <UserProfile user={userData} />
 
       <div className="bg-white shadow rounded-lg p-6">
-        <h3 className="text-lg font-semibold mb-4">Recent Posts</h3>
+        <h3 className="text-lg text-black font-semibold mb-4">
+          Your Recent Posts
+        </h3>
         {userData.posts && userData.posts.length > 0 ? (
           <div className="space-y-3">
             {userData.posts.map((post) => (
