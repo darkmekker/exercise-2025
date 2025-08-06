@@ -20,7 +20,12 @@ export async function seedDatabase(
     users: {
       count: opts.userCount,
       with: {
-        posts: opts.postCount,
+        posts: {
+          count: opts.postCount,
+          override: () => ({
+            likeCount: Math.floor(Math.random() * 100), // 0 to 99
+          }),
+        },
       },
     },
   }));
