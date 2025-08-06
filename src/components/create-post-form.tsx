@@ -57,8 +57,8 @@ export function CreatePostForm() {
           />
         </div>
 
-        {/* Hidden field that demonstrates the security vulnerability */}
-        <input type="hidden" name="authorId" value="1" />
+        {/* SECURITY FIX: Removed hidden authorId field - this is now handled server-side */}
+        {/* The server action determines the author from the authenticated session */}
 
         {state?.error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
